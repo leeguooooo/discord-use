@@ -28,6 +28,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust (stable)
+        id: rust
+        uses: dtolnay/rust-toolchain@stable
+        # Runners on the build Mac share ~/.rustup; a concurrent install can fail once there.
+        continue-on-error: ${{ vars.USE_HOSTED_RUNNERS != 'true' }}
+        with:
+          targets: ${{ matrix.target }}
+
+      - if: steps.rust.outcome == 'failure'
+        run: sleep 30
+
+      - name: Install Rust (stable, retry)
+        if: steps.rust.outcome == 'failure'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
