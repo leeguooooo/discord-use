@@ -1,4 +1,6 @@
 name: release-binaries
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 on:
   push:
@@ -12,27 +14,32 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.runs_on }}
+    runs-on: ${{ matrix.runs_on == 'build' && fromJSON('["self-hosted","build"]') || matrix.runs_on }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: aarch64-apple-darwin
-            runs_on: macos-14
-          # Intel Mac: cross-compiled on the Apple Silicon runner (the Xcode SDK
-          # carries both archs), so no macos-13 Intel runner is needed.
-          - target: x86_64-apple-darwin
-            runs_on: macos-14
-          - target: x86_64-unknown-linux-gnu
-            runs_on: ubuntu-22.04
-          - target: aarch64-unknown-linux-gnu
-            runs_on: ubuntu-22.04
+        # Intel Mac is cross-compiled on the Apple Silicon runner (the Xcode SDK carries both archs).
+        # Self-hosted: both macOS targets on the build Mac; the Linux binaries need GitHub-hosted
+        # runners and are built only with USE_HOSTED_RUNNERS=true.
+        include: ${{ fromJSON(vars.USE_HOSTED_RUNNERS == 'true' && '[{"target":"aarch64-apple-darwin","runs_on":"macos-14"},{"target":"x86_64-apple-darwin","runs_on":"macos-14"},{"target":"x86_64-unknown-linux-gnu","runs_on":"ubuntu-22.04"},{"target":"aarch64-unknown-linux-gnu","runs_on":"ubuntu-22.04"}]' || '[{"target":"aarch64-apple-darwin","runs_on":"build"},{"target":"x86_64-apple-darwin","runs_on":"build"}]') }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Rust (stable)
+        id: rust
+        uses: dtolnay/rust-toolchain@stable
+        # Runners on the build Mac share ~/.rustup; a concurrent install can fail once there.
+        continue-on-error: ${{ vars.USE_HOSTED_RUNNERS != 'true' }}
+        with:
+          targets: ${{ matrix.target }}
+
+      - if: steps.rust.outcome == 'failure'
+        run: sleep 30
+
+      - name: Install Rust (stable, retry)
+        if: steps.rust.outcome == 'failure'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -53,6 +60,7 @@ jobs:
           EOF
 
       - name: Cache Cargo registry
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -80,7 +88,16 @@ jobs:
               > "out/discord-use-${{ matrix.target }}.tar.gz.sha256"
           fi
 
+      # Self-hosted: hand the archives to the release job through the build Mac's disk (artifact
+      # storage is unavailable); upload/download-artifact only on GitHub-hosted runners.
+      - name: Local hand-off (self-hosted)
+        if: ${{ vars.USE_HOSTED_RUNNERS != 'true' }}
+        run: |
+          d="$HOME/.ci-artifacts/discord-use/$GITHUB_RUN_ID/discord-use-${{ matrix.target }}"
+          mkdir -p "$d" && cp out/* "$d/"
+
       - name: Upload artifacts
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: discord-use-${{ matrix.target }}
@@ -89,9 +106,17 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
-    runs-on: ubuntu-22.04
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-22.04' || fromJSON('["self-hosted","build"]') }}
     steps:
+      - name: Take the local hand-off (self-hosted)
+        if: ${{ vars.USE_HOSTED_RUNNERS != 'true' }}
+        run: |
+          d="$HOME/.ci-artifacts/discord-use/$GITHUB_RUN_ID"
+          rm -rf out && mkdir -p out && cp -R "$d"/. out/
+          rm -rf "$d"
+
       - name: Download artifacts
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         uses: actions/download-artifact@v4
         with:
           path: out
