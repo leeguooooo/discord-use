@@ -35,6 +35,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = true, destructive_hint = false, open_world_hint = true),
         name = "discord_get_server_info",
         description = "Retrieves detailed information about a Discord server including channels and member count"
     )]
@@ -48,6 +49,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_send",
         description = "Sends a message to a specified Discord text channel"
     )]
@@ -61,6 +63,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = true, destructive_hint = false, open_world_hint = true),
         name = "discord_read_messages",
         description = "Retrieves messages from a Discord text channel with a configurable limit"
     )]
@@ -74,6 +77,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_delete_message",
         description = "Deletes a specific message from a Discord text channel"
     )]
@@ -87,6 +91,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_add_reaction",
         description = "Adds an emoji reaction to a specific Discord message"
     )]
@@ -100,6 +105,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_add_multiple_reactions",
         description = "Adds multiple emoji reactions to a Discord message at once"
     )]
@@ -113,6 +119,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_remove_reaction",
         description = "Removes a specific emoji reaction from a Discord message"
     )]
@@ -126,6 +133,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_create_text_channel",
         description = "Creates a new text channel in a Discord server with an optional topic"
     )]
@@ -139,6 +147,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_delete_channel",
         description = "Deletes a Discord channel with an optional reason"
     )]
@@ -152,6 +161,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_create_category",
         description = "Creates a new category in a Discord server."
     )]
@@ -165,6 +175,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_edit_category",
         description = "Edits an existing Discord category (name and position)."
     )]
@@ -178,6 +189,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_delete_category",
         description = "Deletes a Discord category by ID."
     )]
@@ -191,6 +203,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_create_webhook",
         description = "Creates a new webhook for a Discord channel"
     )]
@@ -204,6 +217,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_edit_webhook",
         description = "Edits an existing webhook for a Discord channel"
     )]
@@ -217,6 +231,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_delete_webhook",
         description = "Deletes an existing webhook for a Discord channel"
     )]
@@ -230,6 +245,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_send_webhook_message",
         description = "Sends a message to a Discord channel using a webhook"
     )]
@@ -243,6 +259,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = true, destructive_hint = false, open_world_hint = true),
         name = "discord_get_forum_channels",
         description = "Lists all forum channels in a specified Discord server (guild)"
     )]
@@ -256,6 +273,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_create_forum_post",
         description = "Creates a new post in a Discord forum channel with optional tags"
     )]
@@ -269,6 +287,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = true, destructive_hint = false, open_world_hint = true),
         name = "discord_get_forum_post",
         description = "Retrieves details about a forum post including its messages"
     )]
@@ -282,6 +301,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_reply_to_forum",
         description = "Adds a reply to an existing forum post or thread"
     )]
@@ -295,6 +315,7 @@ impl DiscordMcp {
     }
 
     #[tool(
+        annotations(read_only_hint = false, destructive_hint = true, open_world_hint = true),
         name = "discord_delete_forum_post",
         description = "Deletes a forum post or thread with an optional reason"
     )]
@@ -314,12 +335,33 @@ impl ServerHandler for DiscordMcp {
         ServerInfo {
             protocol_version: ProtocolVersion::V_2025_06_18,
             capabilities: ServerCapabilities::builder().enable_tools().build(),
-            server_info: Implementation::from_build_env(),
+            server_info: Implementation {
+                name: env!("CARGO_PKG_NAME").into(),
+                version: env!("CARGO_PKG_VERSION").into(),
+                ..Implementation::from_build_env()
+            },
             instructions: Some(
                 "REST-only Discord integration (no gateway). \
                  Provides 22 tools for messaging, reactions, channels, webhooks, and forums."
                     .into(),
             ),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tool_hints_separate_reads_from_mutations() {
+        let tools = DiscordMcp::tool_router().list_all();
+        for name in ["discord_get_server_info", "discord_read_messages", "discord_send", "discord_delete_message"] {
+            let item = tools.iter().find(|tool| tool.name == name).unwrap();
+            let hints = item.annotations.as_ref().unwrap();
+            let read = name.starts_with("discord_get_") || name == "discord_read_messages";
+            assert_eq!(hints.read_only_hint, Some(read));
+            assert_eq!(hints.destructive_hint, Some(!read));
         }
     }
 }

@@ -18,7 +18,7 @@ const REPO: &str = "leeguooooo/discord-use";
 const PLUGIN: &str = "discord-use@leeguooooo-plugins";
 const INSTALL_SCRIPT: &str =
     "https://raw.githubusercontent.com/leeguooooo/discord-use/main/install.sh";
-const OPT_OUT_VARS: [&str; 3] = ["CI", "DISCORD_USE_NO_UPDATE_CHECK", "USE_NO_UPDATE_CHECK"];
+const OPT_OUT_VARS: [&str; 4] = ["CI", "USE_NO_AUTOUPDATE", "DISCORD_USE_NO_UPDATE_CHECK", "USE_NO_UPDATE_CHECK"];
 const CHECK_INTERVAL_SECS: u64 = 24 * 60 * 60;
 const NOTICE_TIMEOUT: Duration = Duration::from_secs(2);
 const UPGRADE_TIMEOUT: Duration = Duration::from_secs(15);
@@ -645,6 +645,7 @@ mod tests {
             "1"
         )])));
         assert!(checks_disabled(env(&[("USE_NO_UPDATE_CHECK", "1")])));
+        assert!(checks_disabled(env(&[("USE_NO_AUTOUPDATE", "1")])));
         assert!(!checks_disabled(env(&[("CI", "")])));
         assert!(!checks_disabled(env(&[("DISCORD_NO_UPDATE_CHECK", "1")])));
     }

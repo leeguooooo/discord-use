@@ -56,7 +56,7 @@ if ! curl -fSL --retry 3 -o "$tmp/$asset" "$url"; then
   err "download failed (does the release have ${asset}?)"
 fi
 
-# Optional checksum verification when the .sha256 sidecar is present.
+# Fail closed when the release checksum or a local verifier is missing.
 if curl -fsSL --retry 2 -o "$tmp/$asset.sha256" "${url}.sha256" 2>/dev/null; then
   expected="$(awk '{print $1}' "$tmp/$asset.sha256")"
   if command -v sha256sum >/dev/null 2>&1; then
@@ -64,12 +64,15 @@ if curl -fsSL --retry 2 -o "$tmp/$asset.sha256" "${url}.sha256" 2>/dev/null; the
   elif command -v shasum >/dev/null 2>&1; then
     actual="$(shasum -a 256 "$tmp/$asset" | awk '{print $1}')"
   else
-    actual=""
+    err "SHA-256 verifier required"
   fi
   if [ -n "$actual" ] && [ "$expected" != "$actual" ]; then
     err "checksum mismatch (expected $expected, got $actual)"
   fi
-  [ -n "$actual" ] && printf 'discord-use-install: checksum ok\n'
+  [ -n "$actual" ] || err "SHA-256 verification failed"
+  printf 'discord-use-install: checksum ok\n'
+else
+  err 'missing release checksum'
 fi
 
 tar -xzf "$tmp/$asset" -C "$tmp"
