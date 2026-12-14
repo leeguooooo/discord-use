@@ -7,7 +7,12 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to rebuild with this workflow
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -26,6 +31,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Verify release tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          test "$TAG" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 
       - name: Install Rust (stable)
         id: rust
@@ -75,6 +88,10 @@ jobs:
           CARGO_BUILD_JOBS: 2
         run: |
           set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export RUSTUP_TOOLCHAIN=stable
+          rustup target add "$TARGET" --toolchain stable
+          rustc -V
           if [[ "$RUNNER_OS" == macOS && "$TARGET" == *linux* ]]; then
             python3 -m venv "$RUNNER_TEMP/zig"
             source "$RUNNER_TEMP/zig/bin/activate"
@@ -145,6 +162,7 @@ jobs:
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
             out/**/discord-use-*.tar.gz
             out/**/discord-use-*.tar.gz.sha256
