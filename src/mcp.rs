@@ -24,7 +24,11 @@ impl DiscordMcp {
         }
     }
 
-    #[tool(name = "discord_login", description = "Logs in to Discord using the configured token")]
+    #[tool(
+        annotations(read_only_hint = true, destructive_hint = false, open_world_hint = true),
+        name = "discord_login",
+        description = "Logs in to Discord using the configured token"
+    )]
     async fn discord_login(
         &self,
         Parameters(p): Parameters<LoginParams>,
@@ -356,6 +360,9 @@ mod tests {
     #[test]
     fn tool_hints_separate_reads_from_mutations() {
         let tools = DiscordMcp::tool_router().list_all();
+        for tool in &tools {
+            assert!(tool.annotations.is_some(), "{} has no hints", tool.name);
+        }
         for name in ["discord_get_server_info", "discord_read_messages", "discord_send", "discord_delete_message"] {
             let item = tools.iter().find(|tool| tool.name == name).unwrap();
             let hints = item.annotations.as_ref().unwrap();
