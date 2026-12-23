@@ -6,6 +6,18 @@ Fast REST-only Discord MCP server + CLI. Drop-in replacement for `mcp-discord` �
 curl -fsSL https://raw.githubusercontent.com/leeguooooo/discord-use/main/install.sh | sh
 ```
 
+<p align="center">
+  <a href="#installation">Installation</a> · <a href="#auth">Auth</a> · <a href="#mcp-configuration">MCP configuration</a> · <a href="#cli-usage">CLI usage</a>
+</p>
+
+**Check access before sending a message.** After authentication, replace the example ID with a channel you can read.
+
+```sh
+discord-use read --channel-id 1234567890 --limit 5
+```
+
+This requests up to five messages. If the request fails, verify the channel ID and access for the authenticated account before configuring your MCP client.
+
 ---
 
 ## Why it exists
