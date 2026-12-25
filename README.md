@@ -83,7 +83,7 @@ discord-use upgrade --json   # same, as JSON (includes where the skill is instal
 
 Once a day a CLI command may print one `discord-use X is available` line on **stderr** (cached in
 `~/.cache/discord-use/update-check.json`, 2 s timeout). `discord-use mcp` never checks. Turn it off
-with `DISCORD_USE_NO_UPDATE_CHECK=1` or the family-wide `USE_NO_UPDATE_CHECK=1` (also off when `CI`
+with `DISCORD_USE_NO_UPDATE_CHECK=1` or the family-wide `USE_NO_UPDATE_CHECK=1` / `USE_NO_AUTOUPDATE=1` (also off when `CI`
 is set).
 
 ---

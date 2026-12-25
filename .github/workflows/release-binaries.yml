@@ -138,6 +138,9 @@ jobs:
     needs: build
     runs-on: ${{ (vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo') && 'ubuntu-22.04' || fromJSON('["self-hosted","build"]') }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Take the local hand-off (self-hosted)
         if: ${{ (vars.USE_HOSTED_RUNNERS != 'true' && github.repository_owner == 'leeguooooo') }}
         run: |
@@ -151,19 +154,16 @@ jobs:
         with:
           path: out
 
-      - name: List artifacts
+      - name: Collect artifacts, add the shared names and SHA256SUMS
         run: |
           set -euo pipefail
-          (cd out && for d in discord-use-*; do
-            (cd "$d" && shasum -a 256 *.tar.gz)
-          done) > out/SHA256SUMS
-          test "$(wc -l < out/SHA256SUMS)" -eq 4
+          rm -rf dist && mkdir dist && cp out/*/*.tar.gz dist/
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 4
+          sh scripts/release-assets.sh dist
 
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
-            out/**/discord-use-*.tar.gz
-            out/**/discord-use-*.tar.gz.sha256
-            out/SHA256SUMS
+            dist/*
