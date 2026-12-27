@@ -23,6 +23,7 @@ git pull -q --ff-only
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "error: main differs from origin/main" >&2; exit 1; }
 git ls-remote --exit-code --tags origin "v$V" >/dev/null && { echo "error: v$V already exists" >&2; exit 1; }
 
+sh scripts/test-install-checksum.sh
 sed -i.bak "1,/^version = /s/^version = \".*\"/version = \"$V\"/" Cargo.toml && rm Cargo.toml.bak
 cargo test --quiet   # also refreshes Cargo.lock; live tests are #[ignore]d
 git --no-pager diff --stat

@@ -58,18 +58,20 @@ fi
 
 # Fail closed when the release checksum or a local verifier is missing.
 if curl -fsSL --retry 2 -o "$tmp/$asset.sha256" "${url}.sha256" 2>/dev/null; then
-  expected="$(awk '{print $1}' "$tmp/$asset.sha256")"
+  expected=$(awk '
+    NR != 1 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ { exit 1 }
+    { print tolower($1) }
+    END { if (NR != 1) exit 1 }
+  ' "$tmp/$asset.sha256") || err "invalid checksum file"
   if command -v sha256sum >/dev/null 2>&1; then
-    actual="$(sha256sum "$tmp/$asset" | awk '{print $1}')"
+    result=$(sha256sum "$tmp/$asset") || err "SHA-256 verification failed"
   elif command -v shasum >/dev/null 2>&1; then
-    actual="$(shasum -a 256 "$tmp/$asset" | awk '{print $1}')"
+    result=$(shasum -a 256 "$tmp/$asset") || err "SHA-256 verification failed"
   else
     err "SHA-256 verifier required"
   fi
-  if [ -n "$actual" ] && [ "$expected" != "$actual" ]; then
-    err "checksum mismatch (expected $expected, got $actual)"
-  fi
-  [ -n "$actual" ] || err "SHA-256 verification failed"
+  actual=${result%% *}
+  [ "$expected" = "$actual" ] || err "checksum mismatch (expected $expected, got $actual)"
   printf 'discord-use-install: checksum ok\n'
 else
   err 'missing release checksum'
